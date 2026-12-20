@@ -129,6 +129,15 @@ const ContactPage: React.FC = () => {
                 <p className="text-gray-600 dark:text-gray-400">
                   Have something to discuss? Send me a message and let's talk.
                 </p>
+                <p className="mt-2 text-gray-600 dark:text-gray-400">
+                  Or email me at{" "}
+                  <a
+                    href="mailto:contact@viserix.com"
+                    className="text-[#6366f1] hover:underline"
+                  >
+                    contact@viserix.com
+                  </a>
+                </p>
               </div>
               <Share2 className="w-10 h-10 text-[#6366f1] opacity-50" />
             </div>
@@ -137,6 +146,8 @@ const ContactPage: React.FC = () => {
               action="https://viserix.com/contact-form.php"
               method="POST"
               onSubmit={handleSubmit}
+              toolname="send_message"
+              tooldescription="Send a message to Myron Ilchenko through the contact form. He replies by email."
               className="space-y-6"
             >
               <input type="hidden" name="_template" value="table" />
@@ -152,6 +163,7 @@ const ContactPage: React.FC = () => {
                   type="text"
                   name="name"
                   placeholder="Your Name"
+                  toolparamdescription="Sender's name"
                   value={formData.name}
                   onChange={handleChange}
                   disabled={isSubmitting}
@@ -169,6 +181,7 @@ const ContactPage: React.FC = () => {
                   type="email"
                   name="email"
                   placeholder="Your Email"
+                  toolparamdescription="Sender's email address, used for the reply"
                   value={formData.email}
                   onChange={handleChange}
                   disabled={isSubmitting}
@@ -185,6 +198,7 @@ const ContactPage: React.FC = () => {
                 <textarea
                   name="message"
                   placeholder="Your Message"
+                  toolparamdescription="The message text"
                   value={formData.message}
                   onChange={handleChange}
                   disabled={isSubmitting}

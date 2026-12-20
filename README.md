@@ -174,3 +174,14 @@ This project is open and intended for personal portfolio use.
 ---
 
 *Built with ❤️ using modern web technologies*
+## 🤖 Agent readiness
+
+`npm run build` also runs `scripts/agent-ready.mjs`, a Vite plugin that makes the site readable by AI agents and crawlers without JavaScript. It fetches projects from the CMS API (falling back to `scripts/site-profile.mjs`) and writes into `dist/`:
+
+- one prerendered HTML file per route (`/`, `/about`, `/portfolio`, `/contact`, `/privacy`, `/project/<id>`) with the real content, one `<h1>`, canonical URL and JSON-LD (Person, Organization, WebSite, project list, breadcrumbs)
+- a Markdown copy of every page (`/about.md`, …), also served for `Accept: text/markdown`
+- `llms.txt`, `sitemap.xml` (dated at each build), `site-data.json` and `/.well-known/mcp/server-card.json`
+
+`public/.htaccess` maps clean URLs to those files, returns real 404s, negotiates Markdown and sends `Link` headers. `public/mcp.php` is a read-only MCP server at `/mcp`. `src/webmcp.ts` registers WebMCP tools for agents in the browser.
+
+Profile facts (email, socials, bio) live in `scripts/site-profile.mjs`; the privacy text lives in `src/data/privacy.json`.
