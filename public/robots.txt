@@ -1,0 +1,9 @@
+# How this site's content may be used (https://contentsignals.org/)
+# search: search indexes · ai-input: AI answers grounded in this page · ai-train: model training
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /pictures/
+Disallow: /icons/
+
+Sitemap: https://viserix.com/sitemap.xml

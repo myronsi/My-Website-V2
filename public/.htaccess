@@ -1,0 +1,61 @@
+# viserix.com – served by Hostinger (Apache-compatible).
+# The build writes one prerendered .html (and .md) file per route, so there is
+# no SPA catch-all: unknown URLs get a real 404.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html index.php
+AddDefaultCharset utf-8
+AddType "text/markdown; charset=utf-8" .md
+AddType "text/plain; charset=utf-8" .txt
+AddType "application/json; charset=utf-8" .json
+
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Leave subdomains alone if their folders live under this one.
+  RewriteCond %{HTTP_HOST} \.viserix\.com$ [NC]
+  RewriteCond %{HTTP_HOST} !^www\. [NC]
+  RewriteRule ^ - [L]
+
+  # One canonical origin: https://viserix.com
+  RewriteCond %{HTTP_HOST} ^www\.viserix\.com$ [NC]
+  RewriteRule ^ https://viserix.com%{REQUEST_URI} [R=301,L]
+  # HTTP -> HTTPS. Only when the CDN says the visitor used plain HTTP, so it can't loop.
+  RewriteCond %{HTTP:X-Forwarded-Proto} =http
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # Read-only MCP server (see /.well-known/mcp/server-card.json).
+  RewriteRule ^mcp/?$ mcp.php [L]
+
+  # Markdown for agents that ask for it with "Accept: text/markdown".
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteRule ^(index\.html)?$ index.md [L]
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteCond %{DOCUMENT_ROOT}/$1.md -f
+  RewriteRule ^(.+?)(\.html)?/?$ $1.md [L]
+
+  # Clean URLs: /about -> about.html, /project/kernelos -> project/kernelos.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^(.+?)/?$ $1.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|md)$">
+    # Same URL can return HTML or Markdown depending on Accept.
+    Header append Vary "Accept"
+    Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+  </FilesMatch>
+  <Files "index.html">
+    Header append Link "</index.md>; rel=\"alternate\"; type=\"text/markdown\""
+  </Files>
+  <FilesMatch "\.md$">
+    Header set X-Robots-Tag "noindex"
+  </FilesMatch>
+  <FilesMatch "^(llms\.txt|server-card\.json|site-data\.json)$">
+    Header set Access-Control-Allow-Origin "*"
+  </FilesMatch>
+</IfModule>

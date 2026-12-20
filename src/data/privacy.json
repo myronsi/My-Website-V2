@@ -1,0 +1,41 @@
+{
+  "updated": "2026-12-21",
+  "sections": [
+    {
+      "h": "Who is responsible",
+      "p": [
+        "This website (https://viserix.com) is run by Myron Ilchenko. Questions about your data: contact@viserix.com."
+      ]
+    },
+    {
+      "h": "Hosting and server logs",
+      "p": [
+        "The site is hosted by Hostinger. When you open a page, the hosting provider's servers process technical data such as your IP address, the page requested, the time and your browser's user agent, to deliver the page and keep it secure."
+      ]
+    },
+    {
+      "h": "Contact form and email",
+      "p": [
+        "If you send a message through the contact form or by email, your name, email address and message are used only to answer you. They are not shared with third parties or used for marketing."
+      ]
+    },
+    {
+      "h": "Third-party content",
+      "p": [
+        "Fonts are loaded from Google Fonts (Google Ireland Ltd.), and an animation on the home page is loaded from LottieFiles (lottie.host). Loading them sends your IP address to those providers. Project data is loaded from vcmsadm.viserix.com, which belongs to this site."
+      ]
+    },
+    {
+      "h": "Cookies and local storage",
+      "p": [
+        "The site sets no tracking cookies and uses no analytics. Your colour theme choice (light or dark) is kept in your browser's local storage and never leaves your device."
+      ]
+    },
+    {
+      "h": "Your rights",
+      "p": [
+        "You can ask what data about you is stored, and ask for it to be corrected or deleted, by writing to contact@viserix.com. You also have the right to complain to a data protection authority."
+      ]
+    }
+  ]
+}

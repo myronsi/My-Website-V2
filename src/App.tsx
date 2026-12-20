@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link, useLocation, useNavigate } from "react-router-dom";
 import React, { useState, useEffect, Dispatch, SetStateAction } from "react";
 import "./index.css";
 import Home from "./Pages/Home";
@@ -11,6 +11,20 @@ import ProjectDetails from "./components/ProjectDetail";
 import WelcomeScreen from "./Pages/WelcomeScreen";
 import { AnimatePresence } from "framer-motion";
 import SectionObserver from "./components/SectionObserver";
+import Privacy from "./Pages/Privacy";
+import { registerWebMcpTools } from "./webmcp";
+
+// Registers the in-browser agent tools once; needs the router for navigation.
+const WebMcpTools: React.FC = () => {
+  const navigate = useNavigate();
+  const registered = React.useRef(false);
+  useEffect(() => {
+    if (registered.current) return;
+    registered.current = true;
+    registerWebMcpTools(navigate);
+  }, [navigate]);
+  return null;
+};
 
 interface LandingPageProps {
   showWelcome: boolean;
@@ -79,9 +93,15 @@ const LandingPage: React.FC<LandingPageProps> = ({ showWelcome, setShowWelcome }
           <footer>
             <center>
               <hr className="my-3 border-gray-300 dark:border-gray-700 opacity-50 sm:mx-auto lg:my-6 text-center" />
+              <nav aria-label="Site" className="flex flex-wrap justify-center gap-x-4 gap-y-1 pb-2 text-sm text-gray-600 dark:text-gray-400">
+                <Link to="/about" className="hover:underline">About</Link>
+                <Link to="/contact" className="hover:underline">Contact</Link>
+                <Link to="/privacy" className="hover:underline">Privacy</Link>
+                <a href="mailto:contact@viserix.com" className="hover:underline">contact@viserix.com</a>
+              </nav>
               <span className="block text-sm pb-4 text-gray-600 dark:text-gray-400 text-center">
                 Copyright © {currentYear}{" "}
-                <a className="hover:underline">Viserix</a> ⠀All rights reserved
+                <Link to="/" className="hover:underline">Viserix</Link> ⠀All rights reserved
               </span>
             </center>
           </footer>
@@ -112,12 +132,14 @@ function App() {
 
   return (
     <BrowserRouter>
+      <WebMcpTools />
       <Routes>
         <Route path="/" element={<LandingPage showWelcome={showWelcome} setShowWelcome={setShowWelcome} />} />
         <Route path="/about" element={<LandingPage showWelcome={showWelcome} setShowWelcome={setShowWelcome} />} />
         <Route path="/portfolio" element={<LandingPage showWelcome={showWelcome} setShowWelcome={setShowWelcome} />} />
         <Route path="/contact" element={<LandingPage showWelcome={showWelcome} setShowWelcome={setShowWelcome} />} />
         <Route path="/project/:id" element={<ProjectDetails />} />
+        <Route path="/privacy" element={<Privacy />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
