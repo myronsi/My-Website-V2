@@ -1,4 +1,6 @@
-# viserix.com – served by Hostinger (Apache-compatible).
+# viserix.com rules for Apache-compatible hosting (the old Hostinger setup).
+# The live server runs nginx and ignores this file: change redirects and headers in
+# /etc/nginx/sites-available/viserix.com on the server instead.
 # The build writes one prerendered .html (and .md) file per route, so there is
 # no SPA catch-all: unknown URLs get a real 404.
 
