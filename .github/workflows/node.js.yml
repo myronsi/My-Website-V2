@@ -1,8 +1,16 @@
-name: Deploy React Vite to Hostinger via FTP
+name: Deploy viserix.com
 
 on:
   push:
     branches: [main]
+
+permissions:
+  contents: read
+
+# One deploy at a time, and never stop one halfway through.
+concurrency:
+  group: deploy-viserix
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
@@ -23,14 +31,37 @@ jobs:
         run: npm run build
 
       - name: Verify build output
-        run: ls -la dist
+        run: |
+          ls -la dist
+          test -s dist/index.html
 
-      - name: Deploy to Hostinger via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          local-dir: ./dist/
-          server-dir: /public_html/
+      - name: Deploy over SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          # Public host key of the server, so the runner can't be sent elsewhere.
+          HOST_KEY: 139.99.172.57 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPsFMHEK9awX1JA68WaHbtrgGEQc7UN49mO9ScRGVSBk
+          TARGET: deploy-viserix@139.99.172.57
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$HOST_KEY" > ~/.ssh/deploy_known_hosts
+          export RSYNC_RSH="ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/deploy_known_hosts"
+
+          # The server locks this key to the site folder, so paths are relative to it.
+          # That folder also holds pass, admin, pictures and other sites: never add
+          # --delete to a sync of the whole folder.
+          # New assets go first, so no page points at a file that isn't there yet.
+          rsync -rltzv --omit-dir-times dist/assets "$TARGET:./"
+          rsync -rltzv --omit-dir-times --exclude=.htaccess dist/ "$TARGET:./"
+          # Clear out old files only in the folders this build fully owns.
+          rsync -rltzv --omit-dir-times --delete dist/assets dist/project "$TARGET:./"
+
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
+
+      - name: Check the live site
+        run: |
+          curl -fsS --retry 3 https://viserix.com/ -o live.html
+          cmp live.html dist/index.html
